@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 8405974696686768108}
   - component: {fileID: 9161102468001717093}
   m_Layer: 6
-  m_Name: Enemy
+  m_Name: Enemy_Skeleton
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -75,8 +75,8 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
-  m_Sprite: {fileID: 7482667652216324306, guid: 311925a002f4447b3a28927169b83ea6, type: 3}
-  m_Color: {r: 1, g: 0, b: 0, a: 1}
+  m_Sprite: {fileID: 21300000, guid: ebff764d91680a04a88237ae6a6eaf90, type: 3}
+  m_Color: {r: 0.81761, g: 0.8047545, b: 0.8047545, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0

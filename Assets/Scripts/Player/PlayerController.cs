@@ -57,7 +57,7 @@ public class PlayerController : MonoBehaviour
 
 
     /// Применяет бонусы перка к игроку. Вызывается из ExperienceManager.ApplyPerk().
-  
+
     public void ApplyPerkBonus(int bonusHealth, float bonusSpeed)
     {
         moveSpeed += bonusSpeed;

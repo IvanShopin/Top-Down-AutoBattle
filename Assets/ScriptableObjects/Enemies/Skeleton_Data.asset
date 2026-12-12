@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Skeleton_Data
   m_EditorClassIdentifier: 
   enemyName: "\u0421\u043A\u0435\u043B\u0435\u0442"
-  prefab: {fileID: 7066769941083881650, guid: 8262fdb0fa2efcc48a1c534f22829c1e, type: 3}
-  maxHealth: 10
-  moveSpeed: 1.5
-  damage: 2
+  prefab: {fileID: 7066769941083881650, guid: ffc01b4f29485524aa1bf9333282aaca, type: 3}
+  maxHealth: 12
+  moveSpeed: 1.2
+  damage: 3
   experienceReward: 5

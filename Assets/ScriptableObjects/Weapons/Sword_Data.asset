@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   weaponName: "\u041C\u0435\u0447"
   damage: 3
-  attackRadius: 3
+  attackRadius: 2
   attacksPerSecond: 1
   projectilePrefab: {fileID: 0}
   projectileSpeed: 10
