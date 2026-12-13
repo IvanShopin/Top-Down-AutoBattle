@@ -1,50 +1,70 @@
 using UnityEngine;
 
-
-/// Поведение врага на сцене.
-/// Получает свои характеристики через Initialize() из EnemyData (ScriptableObject),
-/// а не хардкодом. При смерти НЕ удаляется через Destroy() —
-/// возвращается в пул через PoolManager.Release(), чтобы быть использованным снова.
-
+/// <summary>
+/// Поведение врага. При попадании краснеет на долю секунды.
+/// При смерти: уведомляет GameManager, спавнит орб опыта из пула и сам
+/// возвращается в пул (никаких Destroy).
+/// </summary>
 public class Enemy : MonoBehaviour
 {
     [Header("Префаб орба опыта")]
     [SerializeField] private GameObject expOrbPrefab;
 
-    private EnemyData _data;       // ссылка на ScriptableObject с характеристиками
-    private Transform _target;     // цель движения (Transform игрока)
-    private int _currentHealth;    // текущее HP (изменяется в ходе боя)
+    [Header("Эффект попадания")]
+    // Цвет вспышки. Если у монстра спрайт и так красный, поставь белый.
+    [SerializeField] private Color hitColor = new Color(1f, 0.25f, 0.25f, 1f);
+    [SerializeField] private float hitFlashDuration = 0.12f; // секунд
 
-    // Событие: подписчики (например, спавнер или менеджер опыта)
-    // будут уведомлены, когда этот враг умрёт.
+    private EnemyData _data;
+    private Transform _target;
+    private int _currentHealth;
+
+    private SpriteRenderer _renderer;
+    private Color _baseColor = Color.white; // родной цвет спрайта (из префаба)
+    private float _flashTimer;              // сколько ещё секунд длится вспышка
+
     public System.Action<Enemy> OnDied;
 
+    private void Awake()
+    {
+        // Запоминаем родной цвет спрайта, чтобы после вспышки вернуть его.
+        _renderer = GetComponentInChildren<SpriteRenderer>();
+        if (_renderer != null)
+            _baseColor = _renderer.color;
+    }
 
-    /// Вызывается спавнером сразу после pool.Get().
-    /// Инициализирует врага свежими данными — важно сбрасывать HP при
-    /// каждом "возрождении" из пула, иначе враг будет помнить урон из прошлой жизни.
-
+    /// <summary>
+    /// Вызывается спавнером сразу после Get() из пула. Объект переиспользуется,
+    /// поэтому сбрасываем не только HP, но и цвет: враг мог умереть красным.
+    /// </summary>
     public void Initialize(EnemyData data, Transform target)
     {
         _data = data;
         _target = target;
-        _currentHealth = data.maxHealth; // сбрасываем HP при каждом спавне из пула!
+        _currentHealth = data.maxHealth;
+
+        _flashTimer = 0f;
+        if (_renderer != null)
+            _renderer.color = _baseColor;
     }
 
     private void Update()
     {
         if (_target == null || _data == null) return;
 
-        // Каждый кадр двигаемся в сторону игрока.
-        // normalized — нормализует вектор, чтобы скорость была одинаковой
-        // независимо от расстояния до цели.
+        // Движемся к игроку.
         Vector3 direction = (_target.position - transform.position).normalized;
         transform.position += direction * _data.moveSpeed * Time.deltaTime;
+
+        // Вспышка на обычном таймере, а не на корутине: корутина создаёт мусор
+        // в памяти при каждом ударе, а врагов бьют десятки раз в секунду.
+        if (_flashTimer > 0f)
+        {
+            _flashTimer -= Time.deltaTime;
+            if (_flashTimer <= 0f && _renderer != null)
+                _renderer.color = _baseColor;
+        }
     }
-
-
-    /// Принимает урон от автоатаки игрока.
-    /// Вызывается из PlayerAttack.cs.
 
     public void TakeDamage(int amount)
     {
@@ -53,42 +73,39 @@ public class Enemy : MonoBehaviour
         if (_currentHealth <= 0)
         {
             Die();
+            return;
+        }
+
+        // Выжил: на мгновение краснеет.
+        if (_renderer != null)
+        {
+            _renderer.color = hitColor;
+            _flashTimer = hitFlashDuration;
         }
     }
 
     private void Die()
     {
-
-        // Уведомляем подписчиков (например, спавнер опыта на день 2).
         OnDied?.Invoke(this);
 
-        // Уведомляем GameManager — он обновит счётчик убийств в HUD.
         if (GameManager.Instance != null)
             GameManager.Instance.OnEnemyKilled();
 
-        // Спавним орб опыта в точке смерти врага.
+        // Орб опыта из пула в точке смерти.
         if (expOrbPrefab != null)
         {
             GameObject orb = PoolManager.Instance.Get(expOrbPrefab, transform.position, Quaternion.identity);
             if (orb.TryGetComponent(out ExpOrb expOrb))
                 expOrb.Initialize(_data.experienceReward);
         }
-        // НЕ Destroy, а возврат в пул!
-        // Объект просто станет SetActive(false) и будет ждать следующего спавна.
+
+        // Возврат в пул: SetActive(false), не Destroy.
         PoolManager.Instance.Release(gameObject);
     }
 
-
-    /// Когда враг касается коллайдера игрока — наносим урон.
-    /// Работает потому что на обоих стоит Is Trigger = true.
-
     private void OnTriggerEnter2D(Collider2D other)
     {
-        // TryGetComponent — безопасный способ проверить наличие компонента
-        // без лишнего GetComponent (не создаёт мусор в памяти).
         if (other.TryGetComponent(out PlayerController player))
-        {
             player.TakeDamage(_data.damage);
-        }
     }
 }

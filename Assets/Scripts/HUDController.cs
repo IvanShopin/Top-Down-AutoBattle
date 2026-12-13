@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
-
+/// <summary>
 /// Контроллер HUD. Подписывается на события PlayerController и ExperienceManager
 /// и обновляет UI-элементы. Никакого опроса в Update — только реакция на события.
 ///
@@ -10,7 +10,7 @@ using TMPro;
 /// Update вызывается 60 раз в секунду. HP меняется раз в несколько секунд.
 /// Обновлять полосу 60 раз в секунду когда ничего не изменилось — лишняя работа.
 /// Событие срабатывает только тогда, когда значение реально изменилось.
-
+/// </summary>
 public class HUDController : MonoBehaviour
 {
     [Header("Полоска HP")]
@@ -31,6 +31,7 @@ public class HUDController : MonoBehaviour
     private int _killCount = 0;
     private float _survivalTime = 0f;
     private bool _isGameRunning = true; // пауза при левелапе не ломает таймер
+    private int _shownSeconds = -1;     // какая секунда сейчас показана на таймере
 
     private void Start()
     {
@@ -124,9 +125,14 @@ public class HUDController : MonoBehaviour
     private void UpdateTimer()
     {
         if (timerText == null) return;
-        int minutes = (int)(_survivalTime / 60f);
-        int seconds = (int)(_survivalTime % 60f);
-        timerText.text = $"{minutes:00}:{seconds:00}";
+
+        // Строка собирается только когда сменилась целая секунда (раз в секунду),
+        // а не 60 раз в секунду: каждая новая строка это мусор в памяти (GC.Alloc).
+        int totalSeconds = (int)_survivalTime;
+        if (totalSeconds == _shownSeconds) return;
+
+        _shownSeconds = totalSeconds;
+        timerText.text = $"{totalSeconds / 60:00}:{totalSeconds % 60:00}";
     }
 
     private void UpdateKillCount()
