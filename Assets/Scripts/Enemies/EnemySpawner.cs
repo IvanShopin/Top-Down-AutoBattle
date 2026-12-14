@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
+
 /// Спавнер врагов. Через равные промежутки времени берёт объект из пула
 /// (PoolManager.Get) и инициализирует его данными из случайного EnemyData.
 /// Враги появляются по периметру СРАЗУ ЗА КРАЕМ ЭКРАНА, поэтому не возникают
-/// посреди арены на глазах у игрока. Никаких Instantiate: только пул.
-/// </summary>
+/// посреди арены на глазах у игрока. 
+
 public class EnemySpawner : MonoBehaviour
 {
     [Header("Типы врагов (ScriptableObject-ассеты)")]
@@ -25,7 +25,7 @@ public class EnemySpawner : MonoBehaviour
 
     private void Awake()
     {
-        // Main Camera должна иметь тег MainCamera (по умолчанию он стоит).
+        // Main Camera 
         _cam = Camera.main;
     }
 
@@ -54,11 +54,11 @@ public class EnemySpawner : MonoBehaviour
             enemy.Initialize(data, player);
     }
 
-    /// <summary>
+   
     /// Случайная точка на прямоугольнике, который чуть больше видимой области
     /// камеры. Сторона выбирается пропорционально её длине, чтобы враги
     /// появлялись равномерно по всему периметру.
-    /// </summary>
+ 
     private Vector3 GetSpawnPositionOutsideScreen()
     {
         // Половина видимой области камеры + отступ за экран.

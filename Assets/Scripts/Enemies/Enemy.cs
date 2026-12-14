@@ -1,10 +1,9 @@
 using UnityEngine;
 
-/// <summary>
 /// Поведение врага. При попадании краснеет на долю секунды.
-/// При смерти: уведомляет GameManager, спавнит орб опыта из пула и сам
-/// возвращается в пул (никаких Destroy).
-/// </summary>
+/// При смерти: уведомляет GameManager, спавнит орб опыта из пула
+/// возвращается в пул
+
 public class Enemy : MonoBehaviour
 {
     [Header("Префаб орба опыта")]
@@ -33,10 +32,10 @@ public class Enemy : MonoBehaviour
             _baseColor = _renderer.color;
     }
 
-    /// <summary>
+    
     /// Вызывается спавнером сразу после Get() из пула. Объект переиспользуется,
-    /// поэтому сбрасываем не только HP, но и цвет: враг мог умереть красным.
-    /// </summary>
+    /// поэтому сбрасываем не только HP, но и цвет
+  
     public void Initialize(EnemyData data, Transform target)
     {
         _data = data;
@@ -99,7 +98,7 @@ public class Enemy : MonoBehaviour
                 expOrb.Initialize(_data.experienceReward);
         }
 
-        // Возврат в пул: SetActive(false), не Destroy.
+        // Возврат в пул: SetActive(false), без Destroy.
         PoolManager.Instance.Release(gameObject);
     }
 

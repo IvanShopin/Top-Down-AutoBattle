@@ -1,10 +1,10 @@
 using UnityEngine;
 
-/// <summary>
+
 /// Автоатака игрока. На каждом тике запускает оборот меча и наносит урон
 /// врагам в радиусе атаки (всем сразу или только ближайшему).
 /// Параметры берутся из WeaponData.
-/// </summary>
+
 public class PlayerAttack : MonoBehaviour
 {
     [Header("Данные оружия (ScriptableObject-ассет)")]
@@ -97,9 +97,9 @@ public class PlayerAttack : MonoBehaviour
         }
     }
 
-    /// <summary>
+
     /// Применяет бонусы перка к runtime-копии оружия.
-    /// </summary>
+ 
     public void ApplyPerkBonus(int bonusDamage, float bonusAttackSpeed, float bonusRadius)
     {
         weapon.damage += bonusDamage;

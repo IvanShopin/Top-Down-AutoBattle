@@ -6,8 +6,8 @@ using UnityEngine.Pool;
 /// Singleton-менеджер пулов объектов.
 /// Оборачивает встроенный в Unity UnityEngine.Pool.ObjectPool<GameObject>.
 /// Для каждого уникального префаба создаётся свой отдельный пул.
-/// Используй Get/Release ВМЕСТО Instantiate/Destroy везде в игровом цикле
-/// (враги, снаряды, орбы опыта, частицы) — это и есть весь смысл паттерна.
+/// Используем Get/Release ВМЕСТО Instantiate/Destroy везде в игровом цикле
+/// (враги, снаряды, орбы опыта, частицы) 
 
 public class PoolManager : MonoBehaviour
 {
